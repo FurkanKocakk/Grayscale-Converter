@@ -16,6 +16,7 @@
 
 #include <fstream>
 #include <iostream>
+#include <string>
 #include <vector>
 #include <windows.h> // For high-resolution performance timing
 
@@ -104,6 +105,22 @@ void WriteBMP(const char *filename, int width, int height,
 }
 
 // ============================================================================
+// FIND FIRST BMP FILE IN TEST FOLDER
+// ============================================================================
+string FindFirstBMP(const string &folder) {
+  WIN32_FIND_DATAA findData;
+  string searchPath = folder + "\\*.bmp";
+  HANDLE hFind = FindFirstFileA(searchPath.c_str(), &findData);
+
+  if (hFind != INVALID_HANDLE_VALUE) {
+    string result = folder + "\\" + findData.cFileName;
+    FindClose(hFind);
+    return result;
+  }
+  return "";
+}
+
+// ============================================================================
 // MAIN PROGRAM FLOW
 // ============================================================================
 int main() {
@@ -111,13 +128,22 @@ int main() {
   cout << " Grayscale Converter (C++ + Assembly)  " << endl;
   cout << "========================================" << endl << endl;
 
-  // --- Step 1: Load Image (C++ handles file I/O) ---
+  // --- Step 1: Find and Load Image ---
   int width, height;
   vector<unsigned char> header;
 
+  cout << "[C++] Searching for BMP in 'test' folder..." << endl;
+  string inputFile = FindFirstBMP("test");
+
+  if (inputFile.empty()) {
+    cout << "Error: No BMP file found in 'test' folder!" << endl;
+    return 1;
+  }
+
+  cout << "[C++] Found: " << inputFile << endl;
   cout << "[C++] Loading input image..." << endl;
   vector<unsigned char> pixels =
-      ReadBMP("test\\IMG_20211029_105740.bmp", width, height, header);
+      ReadBMP(inputFile.c_str(), width, height, header);
 
   if (pixels.empty()) {
     cout << "Please place a 24-bit BMP file in the 'test' folder." << endl;

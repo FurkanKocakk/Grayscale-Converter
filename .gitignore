@@ -1,0 +1,19 @@
+# Build outputs
+x64/
+Debug/
+Release/
+*.obj
+*.exe
+*.pdb
+*.ilk
+*.log
+
+# Visual Studio files
+.vs/
+*.vcxproj.user
+*.db
+*.opendb
+
+# Test images (large files)
+test/*.bmp
+output*.bmp
